@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: edcil-pdf-chatbot
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false

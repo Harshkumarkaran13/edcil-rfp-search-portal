@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0B3D91" />
+  <title>EdCIL RFP Search &amp; Query Portal</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #243247;
+      --muted: #6d7787;
+      --forest: #0B3D91;
+      --forest-light: #164fa8;
+      --accent: #b78145;
+      --accent-soft: #edf2fa;
+      --line: #d9e0ea;
+      --paper: #ffffff;
+      --canvas: #f4f6f9;
+      --sage: #eaf0f8;
+      --white: #ffffff;
+      font-family: Inter, "Segoe UI", Tahoma, Arial, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 0; min-height: 100vh; min-height: 100dvh; background: var(--canvas); color: var(--ink); }
+    body::before { position: fixed; z-index: 20; top: 0; right: 0; left: 0; height: 4px; background: #0B3D91; content: ""; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid rgba(11, 61, 145, .28); outline-offset: 2px; }
+    .app { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; display: flex; height: 100vh; height: 100dvh; flex-direction: column; padding: 27px 19px 20px; background: var(--forest); color: #fff; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 4px; }
+    .brand-mark { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid rgba(255,255,255,.45); color: #fff; font-size: 19px; font-weight: 700; }
+    .brand-name { font-size: 14px; font-weight: 700; letter-spacing: .01em; }
+    .brand-caption { margin-top: 4px; color: #d3deef; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .side-label, .eyebrow { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .side-label { margin: 46px 8px 9px; color: #c7d5e9; }
+    .nav-item { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 10px; border-left: 2px solid #d3a47c; background: rgba(255,255,255,.08); color: #fff; font-size: 13px; }
+    .nav-icon { width: 17px; height: 17px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.55); font-size: 10px; }
+    .document-card { margin-top: 31px; padding: 15px 13px 13px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.045); }
+    .document-card .side-label { margin: 0 0 12px; font-size: 9px; }
+    .document-title { margin: 0; color: #fff; font-size: 16px; font-weight: 650; line-height: 1.35; }
+    .document-subtitle { margin: 7px 0 15px; color: #d5dfef; font-size: 11px; line-height: 1.55; }
+    .document-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.16); }
+    .document-stat strong { display: block; color: #fff; font-size: 18px; font-weight: 650; line-height: 1; }
+    .document-stat span { display: block; margin-top: 5px; color: #d5dfef; font-size: 9px; letter-spacing: .07em; text-transform: uppercase; }
+    .sidebar-bottom { margin-top: auto; padding: 15px 7px 2px; border-top: 1px solid rgba(255,255,255,.2); color: #d5dfef; font-size: 10px; line-height: 1.6; }
+    .sidebar-bottom strong { display: block; color: #fff; font-size: 11px; font-weight: 600; }
+    .main { min-width: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--paper); }
+    .topbar { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 clamp(20px, 4vw, 54px); border-bottom: 1px solid var(--line); }
+    .breadcrumb { color: #65738a; font-size: 10px; font-weight: 650; letter-spacing: .13em; text-transform: uppercase; }
+    .header-actions { display: flex; align-items: center; gap: 17px; }
+    .status { display: inline-flex; align-items: center; gap: 7px; color: #69758a; font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; white-space: nowrap; }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: #b5824f; content: ""; }
+    .status.ready { color: #355e46; }
+    .status.ready::before { background: #49815c; }
+    .status.problem { color: #9a4f3d; }
+    .status.problem::before { background: #b95a47; }
+    .upload-button { padding: 8px 11px; border: 1px solid #cbd5e2; background: #fff; color: #29446e; font-size: 11px; font-weight: 650; }
+    .upload-button:hover { border-color: var(--forest); background: var(--sage); }
+    .upload-button:disabled { cursor: wait; opacity: .6; }
+    .workspace { width: min(1320px, 100%); flex: 1; display: flex; flex-direction: column; margin: 0 auto; padding: 30px clamp(20px, 4vw, 54px) 0; }
+    .page-heading { padding-bottom: 22px; }
+    .page-heading .eyebrow { color: var(--accent); }
+    .page-heading h1 { margin: 9px 0 5px; color: var(--forest); font-size: clamp(25px, 2.7vw, 34px); font-weight: 650; line-height: 1.17; letter-spacing: -.025em; }
+    .page-heading p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .reference-number { color: #53647b; font-size: 11px; }
+    .reference-number strong { color: #354a68; font-family: "Cascadia Code", Consolas, monospace; font-size: 10px; font-weight: 600; }
+    .desk-grid { min-height: 0; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 265px; gap: clamp(22px, 3vw, 42px); border-top: 1px solid var(--line); }
+    .conversation { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .chat { min-height: 270px; flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: 16px; overflow-y: auto; padding: 24px 12px 26px 0; scroll-behavior: smooth; }
+    .welcome { max-width: 700px; margin: auto 0; padding: 0 0 0 19px; border-left: 3px solid var(--forest); color: #586577; line-height: 1.7; }
+    .welcome-kicker { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .welcome h2 { margin: 9px 0 7px; color: var(--forest); font-size: 22px; font-weight: 650; line-height: 1.3; }
+    .welcome p { max-width: 550px; margin: 0; font-size: 13px; }
+    .steps { display: flex; flex-wrap: wrap; gap: 8px 19px; margin-top: 18px; color: #777a71; font-size: 10px; }
+    .steps span { display: inline-flex; align-items: center; gap: 6px; }
+    .steps b { color: var(--accent); font-size: 11px; font-weight: 700; }
+    .message { max-width: min(90%, 780px); padding: 12px 15px; border: 1px solid transparent; border-radius: 3px 8px 8px 8px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .message.user { align-self: flex-end; border-color: #d8e3f4; border-radius: 8px 3px 8px 8px; background: #edf3fc; color: #203b63; }
+    .message.bot { align-self: flex-start; border: 1px solid #d8e0eb; border-top: 3px solid var(--forest); border-radius: 3px; background: #fff; color: #2d3b50; box-shadow: 0 2px 6px rgba(30,55,90,.035); }
+    .message.pending { color: var(--muted); font-style: italic; }
+    details.sources { margin-top: 13px; padding: 10px 11px; border: 1px solid #e0e5ed; background: #f8f9fb; color: #515d70; font-size: 11px; white-space: normal; }
+    details.sources summary { color: #435a7c; cursor: pointer; font-size: 10px; font-weight: 650; letter-spacing: .015em; }
+    .source { padding-top: 9px; margin-top: 9px; border-top: 1px solid #e8e5dc; line-height: 1.55; }
+    .source-label { margin-bottom: 3px; color: #405d8a; font-size: 10px; font-weight: 700; }
+    .source-text { color: #5e6877; }
+    .input-wrap { padding: 13px 0 18px; border-top: 1px solid var(--line); background: var(--paper); }
+    .input-label { display: block; margin-bottom: 7px; color: #65738a; font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .input-form { display: flex; gap: 8px; }
+    .question { min-width: 0; flex: 1; padding: 12px 13px; border: 1px solid #cbd5e2; border-radius: 3px; outline: none; background: var(--white); color: var(--ink); font-size: 13px; }
+    .question::placeholder { color: #93958d; }
+    .question:focus { border-color: var(--forest-light); box-shadow: 0 0 0 2px rgba(11,61,145,.11); }
+    .send { min-width: 76px; padding: 0 16px; border: 0; border-radius: 3px; background: var(--forest); color: white; font-size: 12px; font-weight: 650; }
+    .send:hover:not(:disabled) { background: var(--forest-light); }
+    .send:disabled { cursor: wait; opacity: .58; }
+    .footnote { margin-top: 8px; color: var(--muted); font-size: 10px; }
+    .reference-rail { padding: 22px 0 24px 20px; border-left: 1px solid var(--line); }
+    .rail-heading { margin: 0 0 7px; color: var(--forest); font-size: 17px; font-weight: 650; line-height: 1.35; }
+    .rail-copy { margin: 0 0 15px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .topic-heading { margin-bottom: 7px; color: #788396; font-size: 9px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+    .topic-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+    .topic-pill { display: inline-flex; align-items: center; min-height: 27px; padding: 5px 10px; border: 1px solid #d4ddea; border-radius: 999px; background: #f9fbfe; color: #435b7d; font-size: 10px; font-weight: 550; line-height: 1.35; white-space: nowrap; }
+    .topic-pill:hover { border-color: #8ea9d0; background: #edf3fc; color: #0B3D91; }
+    .question-pool { margin: 0 0 12px; padding: 0; border: 0; }
+    .question-pool summary { width: fit-content; padding: 2px 0; color: #63738b; cursor: pointer; font-size: 10px; font-weight: 600; }
+    .question-pool summary:hover { color: var(--forest); }
+    .pool-grid { display: flex; max-height: 180px; flex-wrap: wrap; gap: 6px; overflow-y: auto; padding: 8px 2px 4px 0; }
+    .pool-question { max-width: 100%; min-height: 26px; padding: 5px 9px; border-style: dashed; background: #fff; font-size: 9px; text-align: left; white-space: normal; }
+    .method-card { margin-top: 28px; padding-top: 15px; border-top: 1px solid var(--line); }
+    .method-card h3 { margin: 0 0 13px; color: var(--forest); font-size: 15px; font-weight: 650; line-height: 1.4; }
+    .method-step { display: grid; grid-template-columns: 22px 1fr; gap: 8px; margin-top: 11px; }
+    .method-step b { color: var(--accent); font-size: 12px; font-weight: 700; }
+    .method-step strong { display: block; color: #39433c; font-size: 11px; font-weight: 650; }
+    .method-step span { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .hidden { display: none; }
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 218px minmax(0, 1fr); }
+      .desk-grid { grid-template-columns: minmax(0, 1fr) 235px; gap: 20px; }
+      .reference-rail { padding-left: 16px; }
+    }
+    @media (max-width: 760px) {
+      .app { display: flex; flex-direction: column; }
+      .sidebar { position: static; height: auto; min-height: 62px; flex-direction: row; align-items: center; padding: 11px 17px; }
+      .brand-mark { width: 36px; height: 36px; flex-basis: 36px; font-size: 22px; }
+      .brand-name { font-size: 16px; }
+      .brand-caption { font-size: 9px; }
+      .side-label, .nav-item, .document-card, .sidebar-bottom { display: none; }
+      .main { min-height: calc(100vh - 62px); min-height: calc(100dvh - 62px); }
+      .topbar { min-height: 52px; padding: 0 17px; }
+      .breadcrumb { font-size: 9px; }
+      .header-actions { gap: 10px; }
+      .status { font-size: 9px; }
+      .workspace { padding: 23px 18px 0; }
+      .page-heading { padding-bottom: 18px; }
+      .page-heading h1 { font-size: 30px; }
+      .desk-grid { display: flex; flex-direction: column; }
+      .chat { min-height: 250px; padding: 20px 0; }
+      .reference-rail { padding: 18px 0 24px; border-top: 1px solid var(--line); border-left: 0; }
+      .pool-grid { max-height: 290px; }
+      .method-card { display: none; }
+      .input-wrap { padding: 12px 0 16px; }
+    }
+    @media (max-width: 480px) {
+      .topbar { align-items: center; }
+      .breadcrumb { min-width: 0; flex: 1; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .status { letter-spacing: .06em; }
+      .upload-button { padding: 7px 8px; font-size: 10px; }
+      .page-heading h1 { font-size: 27px; }
+      .page-heading p { max-width: 340px; font-size: 12px; }
+      .welcome { padding-left: 14px; }
+      .welcome h2 { font-size: 24px; }
+      .steps { gap: 8px 12px; }
+      .message { max-width: 96%; font-size: 12px; }
+      .input-form { gap: 6px; }
+      .question { padding: 11px 9px; font-size: 12px; }
+      .send { min-width: 62px; padding: 0 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar" aria-label="Project navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">E</div>
+        <div>
+          <div class="brand-name">EdCIL RFP Portal</div>
+          <div class="brand-caption">Internship prototype</div>
+        </div>
+      </div>
+
+      <div class="side-label">Workspace</div>
+      <div class="nav-item" aria-current="page"><span class="nav-icon" aria-hidden="true">Q</span> RFP search</div>
+
+      <section class="document-card" aria-label="Reference document">
+        <div class="side-label">Reference document</div>
+        <h2 id="documentTitle" class="document-title">AI HPC Empanelment</h2>
+        <p class="document-subtitle">EdCIL (India) Limited<br />Tender document · July 2026</p>
+        <div class="document-stats">
+          <div class="document-stat"><strong id="docPages">125</strong><span>PDF pages</span></div>
+          <div class="document-stat"><strong id="docSections">150</strong><span>Search sections</span></div>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom"><strong>Document-grounded Q&amp;A</strong>Answers are checked against retrieved tender passages and cite their PDF pages.</div>
+    </aside>
+
+    <section class="main" aria-label="Tender workspace">
+      <header class="topbar">
+        <div class="breadcrumb">EdCIL RFP <span aria-hidden="true">/</span> AI HPC</div>
+        <div class="header-actions">
+          <div id="statusBadge" class="status" role="status" aria-live="polite">Checking index</div>
+          <input id="pdfInput" class="hidden" type="file" accept="application/pdf,.pdf" />
+          <button id="uploadButton" class="upload-button" type="button">Upload PDF</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <header class="page-heading">
+          <div class="eyebrow">Tender research workspace</div>
+          <h1>EdCIL RFP Search &amp; Query Portal</h1>
+          <p class="reference-number">Tender reference: <strong id="referenceNumber">EdCIL/DES/RFP/RC/GPU-AI/2026/01</strong> · Empanelment of AI HPC</p>
+        </header>
+
+        <div class="desk-grid">
+          <section class="conversation" aria-label="Question and answer">
+            <section id="chatBox" class="chat" aria-label="Chat conversation" aria-live="polite">
+              <div class="welcome">
+                <div class="welcome-kicker">How to use this desk</div>
+                <h2>Search the tender.</h2>
+                <p>Enter a question or choose a topic below. Answers use matching passages from the reference PDF and include page numbers so you can verify the source.</p>
+                <div class="steps" aria-label="Answer process">
+                  <span><b>01</b> Search the document</span>
+                  <span><b>02</b> Review matching passages</span>
+                  <span><b>03</b> Cite the source page</span>
+                </div>
+              </div>
+            </section>
+
+            <footer class="input-wrap">
+              <div class="topic-heading">Start with a topic</div>
+              <div class="topic-pills" role="group" aria-label="Common tender topics">
+                <button class="topic-pill" type="button" title="Use a question about tender scope" data-question="What is the objective and scope of this tender?">Scope</button>
+                <button class="topic-pill" type="button" title="Use a question about bidder eligibility" data-question="Who is eligible to bid as a GPU Service Provider or authorized partner?">Eligibility</button>
+                <button class="topic-pill" type="button" title="Use a question about important bid dates" data-question="What are the pre-bid, query submission, and bid submission dates?">Bid dates</button>
+                <button class="topic-pill" type="button" title="Use a question about the EMD" data-question="What is the EMD amount, which forms are accepted, and who is exempt?">EMD</button>
+                <button class="topic-pill" type="button" title="Use a question about technical evaluation" data-question="What technical score is required to qualify for commercial bid opening?">Evaluation</button>
+                <button class="topic-pill" type="button" title="Use a question about uptime requirements" data-question="What GPU service availability target and outage penalties are specified?">Availability</button>
+                <button class="topic-pill" type="button" title="Use a question about data and security requirements" data-question="What security, data residency, and data ownership requirements apply?">Security</button>
+                <button class="topic-pill" type="button" title="Use a question about payments" data-question="What are the payment terms, and when does EdCIL pay the supplier?">Payments</button>
+              </div>
+              <details class="question-pool">
+                <summary>Browse all 20 example questions</summary>
+                <div class="pool-grid" aria-label="Sample questions from the tender">
+                  <button class="topic-pill pool-question" type="button" data-question="What is the objective and scope of this tender?">What is the objective and scope of this tender?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="Who is eligible to bid as a GPU Service Provider or authorized partner?">Who is eligible to bid as a GPU Service Provider or authorized partner?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What are the pre-bid, query submission, and bid submission dates?">What are the pre-bid, query submission, and bid submission dates?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What is the EMD amount, which forms are accepted, and who is exempt?">What is the EMD amount, which forms are accepted, and who is exempt?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="Which documents must be submitted offline, and where?">Which documents must be submitted offline, and where?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="How should the technical bid and financial bid be submitted?">How should the technical bid and financial bid be submitted?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="How long must a bid remain valid?">How long must a bid remain valid?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What minimum average annual turnover is required for eligibility?">What minimum average annual turnover is required for eligibility?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What government or PSU project experience must a bidder demonstrate?">What government or PSU project experience must a bidder demonstrate?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What technical score is required to qualify for commercial bid opening?">What technical score is required to qualify for commercial bid opening?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="How are the technical and commercial bids evaluated?">How are the technical and commercial bids evaluated?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="Does EdCIL guarantee a minimum volume of GPU or AI Platform business?">Does EdCIL guarantee a minimum volume of GPU or AI Platform business?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="How are GPU service work orders allocated among empanelled providers?">How are GPU service work orders allocated among empanelled providers?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What AI Platform capabilities are included in the tender scope?">What AI Platform capabilities are included in the tender scope?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What languages and channels must the conversational AI platform support?">What languages and channels must the conversational AI platform support?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What capabilities are required for multilingual dubbing, subtitles, and translation?">What capabilities are required for multilingual dubbing, subtitles, and translation?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What security, data residency, and data ownership requirements apply?">What security, data residency, and data ownership requirements apply?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What GPU service availability target and outage penalties are specified?">What GPU service availability target and outage penalties are specified?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What are the payment terms, and when does EdCIL pay the supplier?">What are the payment terms, and when does EdCIL pay the supplier?</button>
+                  <button class="topic-pill pool-question" type="button" data-question="What bid conditions can lead to rejection or forfeiture of EMD or performance security?">What bid conditions can lead to rejection or forfeiture of EMD or performance security?</button>
+                </div>
+              </details>
+              <label class="input-label" for="questionInput">Your question</label>
+              <form id="chatForm" class="input-form">
+                <input id="questionInput" class="question" type="text" maxlength="1500" placeholder="e.g. What availability target does the tender specify?" autocomplete="off" required aria-label="Question" />
+                <button id="sendButton" class="send" type="submit">Ask</button>
+              </form>
+              <div class="footnote">If the tender does not support an answer, the assistant will say so.</div>
+            </footer>
+          </section>
+
+          <aside class="reference-rail" aria-label="Answer method">
+            <div class="eyebrow">Evidence workflow</div>
+            <h2 class="rail-heading">Search first. Answer from evidence.</h2>
+            <p class="rail-copy">The full tender is indexed by section. Each answer includes a page reference and excerpts for review.</p>
+            <section class="method-card" aria-label="How answers are prepared">
+              <div class="eyebrow">Answer method</div>
+              <h3>Review the source behind each response.</h3>
+              <div class="method-step"><b>1</b><div><strong>Find relevant text</strong><span>The question is matched against all indexed tender sections.</span></div></div>
+              <div class="method-step"><b>2</b><div><strong>Draft from evidence</strong><span>The model receives the best-matching passages only.</span></div></div>
+              <div class="method-step"><b>3</b><div><strong>Check the page</strong><span>Open the source notes under an answer to review the excerpts.</span></div></div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+    const chatBox = document.getElementById('chatBox');
+    const chatForm = document.getElementById('chatForm');
+    const questionInput = document.getElementById('questionInput');
+    const sendButton = document.getElementById('sendButton');
+    const statusBadge = document.getElementById('statusBadge');
+    const documentTitle = document.getElementById('documentTitle');
+    const docPages = document.getElementById('docPages');
+    const docSections = document.getElementById('docSections');
+    const referenceNumber = document.getElementById('referenceNumber');
+    const pdfInput = document.getElementById('pdfInput');
+    const uploadButton = document.getElementById('uploadButton');
+
+    async function readJson(response) {
+      const data = await response.json().catch(function () { return {}; });
+      if (!response.ok) throw new Error(data.error || 'The request could not be completed.');
+      return data;
+    }
+
+    async function loadStatus() {
+      try {
+        const response = await fetch('/status');
+        const data = await readJson(response);
+        const ready = Boolean(data.ready && data.apiReady);
+        statusBadge.classList.toggle('ready', ready);
+        statusBadge.classList.toggle('problem', Boolean(!ready && !data.indexing));
+        documentTitle.textContent = data.docName || 'AI HPC Empanelment';
+        docPages.textContent = Number(data.totalPages || 0).toLocaleString();
+        docSections.textContent = Number(data.totalChunks || 0).toLocaleString();
+        referenceNumber.textContent = data.source === 'bundled'
+          ? 'EdCIL/DES/RFP/RC/GPU-AI/2026/01'
+          : 'Temporary upload · ' + (data.docName || 'PDF');
+        if (ready) {
+          statusBadge.textContent = 'Index ready';
+        } else if (!data.apiReady) {
+          statusBadge.textContent = 'API key required';
+        } else if (data.indexing) {
+          statusBadge.textContent = 'Indexing PDF';
+        } else {
+          statusBadge.textContent = data.error || 'PDF unavailable';
+        }
+      } catch (error) {
+        statusBadge.classList.remove('ready');
+        statusBadge.classList.add('problem');
+        statusBadge.textContent = 'Server unavailable';
+      }
+    }
+
+    function appendMessage(text, sender, sources) {
+      const message = document.createElement('div');
+      message.className = 'message ' + sender;
+      message.textContent = text;
+
+      if (Array.isArray(sources) && sources.length) {
+        const details = document.createElement('details');
+        details.className = 'sources';
+        const summary = document.createElement('summary');
+        summary.textContent = 'View Retrieved Tender Excerpts';
+        details.appendChild(summary);
+
+        sources.forEach(function (source) {
+          const item = document.createElement('div');
+          item.className = 'source';
+          const label = document.createElement('div');
+          label.className = 'source-label';
+          label.textContent = 'Page ' + source.page + ' · Section ' + source.chunkNumber + ' · Similarity ' + source.score;
+          const excerpt = document.createElement('div');
+          excerpt.className = 'source-text';
+          excerpt.textContent = source.preview;
+          item.append(label, excerpt);
+          details.appendChild(item);
+        });
+        message.appendChild(details);
+      }
+
+      chatBox.appendChild(message);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return message;
+    }
+
+    document.querySelectorAll('[data-question]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        questionInput.value = button.dataset.question || '';
+        questionInput.focus();
+        const questionPool = button.closest('.question-pool');
+        if (questionPool) questionPool.open = false;
+      });
+    });
+
+    chatForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const question = questionInput.value.trim();
+      if (!question) return;
+
+      appendMessage(question, 'user');
+      questionInput.value = '';
+      sendButton.disabled = true;
+      const pending = appendMessage('Searching the tender passages…', 'bot pending');
+
+      try {
+        const response = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: question }),
+        });
+        const data = await readJson(response);
+        pending.remove();
+        appendMessage(data.answer || 'No answer was returned.', 'bot', data.sources);
+      } catch (error) {
+        pending.remove();
+        appendMessage(error.message || 'Network error connecting to the chatbot.', 'bot');
+      } finally {
+        sendButton.disabled = false;
+        questionInput.focus();
+      }
+    });
+
+    uploadButton.addEventListener('click', function () { pdfInput.click(); });
+    pdfInput.addEventListener('change', async function () {
+      const file = pdfInput.files && pdfInput.files[0];
+      if (!file) return;
+      statusBadge.classList.remove('ready');
+      statusBadge.textContent = 'Indexing ' + file.name + '…';
+      uploadButton.disabled = true;
+      const formData = new FormData();
+      formData.append('pdf', file);
+
+      try {
+        const response = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await readJson(response);
+        appendMessage('Switched to “' + data.docName + '” (' + data.totalPages + ' pages, ' + data.totalChunks + ' sections). This upload lasts until the service restarts.', 'bot');
+      } catch (error) {
+        appendMessage(error.message || 'The PDF could not be indexed.', 'bot');
+      } finally {
+        pdfInput.value = '';
+        uploadButton.disabled = false;
+        await loadStatus();
+      }
+    });
+
+    loadStatus();
+  </script>
+</body>
+</html>
