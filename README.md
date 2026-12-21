@@ -2,6 +2,10 @@
 
 A small Express app that searches the full EdCIL AI HPC tender and answers questions using retrieved tender excerpts only.
 
+## Live demo
+
+[Open the EdCIL RFP Search & Query Portal](https://edcil-chatbot.onrender.com/)
+
 For the interface rationale, architecture diagram, and a ready-to-use demo script, see [WALKTHROUGH.md](WALKTHROUGH.md).
 
 ## Run locally
